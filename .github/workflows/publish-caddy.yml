@@ -29,11 +29,6 @@ jobs:
           fi
           echo "tag=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/caddy-cloudflare:$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -49,6 +44,8 @@ jobs:
         with:
           context: "{{defaultContext}}:docker-images/caddy"
           platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=caddy-cloudflare
+          cache-to: type=gha,scope=caddy-cloudflare,mode=max,ignore-error=true
           push: true
           tags: ${{ steps.image.outputs.tag }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
